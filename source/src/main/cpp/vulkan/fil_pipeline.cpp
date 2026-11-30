@@ -21,7 +21,6 @@ constexpr uint32_t kLocalX = 16;
 constexpr uint32_t kWideLocalY = 16;
 constexpr uint32_t kNarrowLocalY = 8;
 constexpr uint32_t kHighlightSharedBytes = 2 * 768 * sizeof(float) + sizeof(uint32_t);
-constexpr uint32_t kBindingCount = 4;
 constexpr uint32_t kPreparePipeline = 0;
 constexpr uint32_t kFinishPipeline = 7;
 // Match the frozen FILCamera highlight layout and fil_single.comp.
@@ -97,12 +96,12 @@ FilPipeline::FilPipeline(VkDevice device, VkPipelineCache cache, const VkPhysica
               limits_.maxComputeWorkGroupSize[1] >= kWideLocalY ? kWideLocalY : kNarrowLocalY) {
     if (limits_.maxComputeWorkGroupSize[0] < kLocalX || limits_.maxComputeWorkGroupSize[1] < localY_ ||
         limits_.maxComputeWorkGroupInvocations < kLocalX * localY_ ||
-        limits_.maxDescriptorSetStorageBuffers < kBindingCount) {
+        limits_.maxDescriptorSetStorageBuffers < storageBindings) {
         throw std::runtime_error("This Vulkan device does not support the FIL compute groups and bindings.");
     }
     try {
-        std::array<VkDescriptorSetLayoutBinding, kBindingCount> bindings{};
-        for (uint32_t i = 0; i < kBindingCount; ++i) {
+        std::array<VkDescriptorSetLayoutBinding, storageBindings> bindings{};
+        for (uint32_t i = 0; i < storageBindings; ++i) {
             bindings[i] = {i, VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, 1, VK_SHADER_STAGE_COMPUTE_BIT, nullptr};
         }
         VkDescriptorSetLayoutCreateInfo setInfo{};
@@ -116,7 +115,7 @@ FilPipeline::FilPipeline(VkDevice device, VkPipelineCache cache, const VkPhysica
         layoutInfo.pSetLayouts = &setLayout_;
         check(vkCreatePipelineLayout(device_, &layoutInfo, nullptr, &layout_), "Create FIL pipeline layout");
 
-        const VkDescriptorPoolSize count{VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, kBindingCount};
+        const VkDescriptorPoolSize count{VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, storageBindings};
         VkDescriptorPoolCreateInfo poolInfo{};
         poolInfo.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO;
         poolInfo.maxSets = 1;
@@ -188,12 +187,12 @@ void FilPipeline::upload(const RawPlane& raw, const BayerRaster& raster, const R
     if (!buffers_ || !(buffers_->layout == bufferLayout)) {
         buffers_.reset();
         buffers_ = std::make_unique<FrameBuffers>(device_, memory_, bufferLayout);
-        const std::array<VkDescriptorBufferInfo, kBindingCount> inputs{
+        const std::array<VkDescriptorBufferInfo, storageBindings> inputs{
             buffers_->raw.descriptor(), buffers_->params.descriptor(), buffers_->bayer.descriptor(),
             buffers_->recovered.descriptor(),
         };
-        std::array<VkWriteDescriptorSet, kBindingCount> writes{};
-        for (uint32_t i = 0; i < kBindingCount; ++i) {
+        std::array<VkWriteDescriptorSet, storageBindings> writes{};
+        for (uint32_t i = 0; i < storageBindings; ++i) {
             writes[i] = {VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET, nullptr, set_, i, 0, 1,
                          VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, nullptr, &inputs[i], nullptr};
         }

@@ -16,9 +16,7 @@ if(RAWPIPELINE_OPENMP)
     target_compile_options(rawpipeline_parallel INTERFACE -fopenmp)
     target_link_options(rawpipeline_parallel INTERFACE -fopenmp -static-openmp)
 endif()
-add_subdirectory(burstmerge)
-add_subdirectory(amaze)
-add_subdirectory(../../../vendor/rawr-amaze rawr-amaze)
+add_subdirectory(rcd)
 
 add_library(rawpipeline SHARED
     raw_pipeline_jni.cpp
@@ -26,10 +24,8 @@ add_library(rawpipeline SHARED
     fil_highlights.cpp
     single_frame.cpp
     chroma_denoise.cpp
-    hdr/hdr_alignment.cpp
-    hdr/hdr_merge.cpp
 )
-target_link_libraries(rawpipeline PRIVATE burstmerge_core rawpipeline_amaze rawpipeline_parallel rawr_amaze android)
+target_link_libraries(rawpipeline PRIVATE rawpipeline_rcd rawpipeline_parallel android vulkan)
 target_compile_options(rawpipeline PRIVATE -O3 -Wall -Wextra)
 target_link_options(rawpipeline PRIVATE -Wl,--exclude-libs,ALL)
 set_target_properties(rawpipeline PROPERTIES CXX_VISIBILITY_PRESET hidden VISIBILITY_INLINES_HIDDEN YES)

@@ -24,11 +24,6 @@ const RawShader& rawShader(std::string_view name) {
     throw std::runtime_error("Missing embedded Vulkan shader " + std::string(name) + ".");
 }
 
-std::vector<uint32_t> amazeShader(std::string_view name) {
-    const auto& shader = rawShader(name);
-    return {shader.words, shader.words + shader.count};
-}
-
 VkPipeline createComputePipeline(VkDevice device, VkPipelineCache cache, VkPipelineLayout layout, const char* name,
                                  const VkSpecializationInfo* specialization) {
     const auto& shader = rawShader(name);

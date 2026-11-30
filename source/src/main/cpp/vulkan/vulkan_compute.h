@@ -1,17 +1,14 @@
 #pragma once
 
-#include "amaze/Amaze.hpp"
+#include <vulkan/vulkan.h>
 
 #include <cstdint>
 #include <stdexcept>
-#include <string_view>
-#include <vector>
 
 namespace flash::rawpipeline::vkcompute {
 
 uint32_t ceilDiv(uint32_t value, uint32_t divisor);
 void check(VkResult result, const char* operation);
-std::vector<uint32_t> amazeShader(std::string_view name);
 VkPipeline createComputePipeline(VkDevice device, VkPipelineCache cache, VkPipelineLayout layout,
                                  const char* name, const VkSpecializationInfo* specialization = nullptr);
 void computeBarrier(VkCommandBuffer command, VkPipelineStageFlags stage, VkAccessFlags access);
@@ -69,7 +66,6 @@ public:
     void* mapped() const { return mapped_; }
     bool hostCached() const { return (properties_ & VK_MEMORY_PROPERTY_HOST_CACHED_BIT) != 0; }
     VkDescriptorBufferInfo descriptor() const { return {buffer_, 0, bytes_}; }
-    amaze::BufferView view() const { return {buffer_, 0, bytes_}; }
     void flush() const {
         if (properties_ & VK_MEMORY_PROPERTY_HOST_COHERENT_BIT) return;
         const VkMappedMemoryRange range{VK_STRUCTURE_TYPE_MAPPED_MEMORY_RANGE, nullptr, memory_, 0, VK_WHOLE_SIZE};

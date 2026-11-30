@@ -10,6 +10,8 @@ namespace flash::rawpipeline {
 // One frame in flight, serialized by the owning RAW Vulkan context.
 class FilPipeline {
 public:
+    static constexpr uint32_t storageBindings = 4;
+
     FilPipeline(VkDevice device, VkPipelineCache cache, const VkPhysicalDeviceProperties& properties,
                 const VkPhysicalDeviceMemoryProperties& memory, VkDeviceSize bufferLimit);
     ~FilPipeline();

@@ -4,11 +4,6 @@
 
 namespace flash::rawpipeline {
 
-std::array<DevelopedFrame, 2> developRawPairVulkan(
-    const RawPlane& reference, const RawPlane& highlight, const BayerRaster& raster, RawDemosaic demosaic,
-    bool gpuDemosaic
-);
-
 enum class SingleVulkanOutput { Bayer, CpuRcd, GpuRcd };
 
 SingleBayerVulkan developSingleVulkan(const RawPlane& raw, const BayerRaster& raster,

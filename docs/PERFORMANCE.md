@@ -1,6 +1,6 @@
 # Performance measurements
 
-These numbers are preliminary observations, not a universal performance guarantee. They are from a foreground Android benchmark with the screen on and a 1280×720 camera preview. The processing input is an identical **3840×2880 synthetic RAW16** and fixed metadata on each device. The timer starts with RAW and metadata already in memory and ends when linear RGB Float32 is CPU-readable, including necessary GPU synchronization and readback. Camera capture, image-file loading, final encoding, saving and the standard public Kotlin wrapper are outside the timed region.
+These measurements were recorded with the v0.2.0 single-frame path in a foreground Android benchmark with the screen on and a 1280×720 camera preview. The processing input is an identical **3840×2880 synthetic RAW16** and fixed metadata on each device. The timer starts with RAW and metadata already in memory and ends when linear RGB Float32 is CPU-readable, including necessary GPU synchronization and readback. Camera capture, image-file loading, final encoding, saving and the standard public Kotlin wrapper are outside the timed region.
 
 Each route and scene had two blocks of five runs; the first run in each block was excluded from the warm result, leaving eight samples. AUTO reported `VULKAN_RAW` on these devices. Results are median / P90 in milliseconds; eight samples are insufficient to characterize long-term tail latency.
 

@@ -46,9 +46,9 @@ data class RawSensorGeometry(
     )
 }
 
-enum class LensShadingStatus { APPLIED, DISABLED, MAP_UNAVAILABLE, DEFERRED_TO_REFERENCE }
+enum class LensShadingStatus { APPLIED, DISABLED, MAP_UNAVAILABLE }
 
-// The JNI array keeps this object and its Image reachable. The caller keeps the Image open.
+// This object keeps the borrowed Camera2 Image reachable during JNI processing. The caller keeps the Image open.
 internal class Camera2RawInput private constructor(
     @JvmField val imageOwner: Image,
     @JvmField val plane: ByteBuffer,
@@ -59,11 +59,7 @@ internal class Camera2RawInput private constructor(
     @JvmField val shadingGains: FloatArray,
     @JvmField val shadingColumns: Int,
     @JvmField val shadingRows: Int,
-    @JvmField val exposureSeconds: Double,
     @JvmField val iso: Int,
-    @JvmField val aperture: Float,
-    @JvmField val noiseProfile: DoubleArray?,
-    @JvmField val highlightColorGains: FloatArray,
     val geometry: RawSensorGeometry,
     @JvmField val exposureTimeNs: Long,
     val timestampNs: Long,
@@ -76,7 +72,6 @@ internal class Camera2RawInput private constructor(
             frame: RawSensorFrame,
             characteristics: CameraCharacteristics,
             correctShading: Boolean,
-            includeBurstMetadata: Boolean = false,
         ): Camera2RawInput {
             val image = frame.image
             val result = frame.result
@@ -123,34 +118,10 @@ internal class Camera2RawInput private constructor(
                 "CaptureResult is missing SENSOR_SENSITIVITY."
             }
             require(time > 0 && iso > 0) { "Expected a positive capture exposure time and ISO." }
-            val aperture = result.get(CaptureResult.LENS_APERTURE)
-                ?: characteristics.get(CameraCharacteristics.LENS_INFO_AVAILABLE_APERTURES)?.singleOrNull()
-                ?: 1f
-            require(aperture.isFinite() && aperture > 0f) { "Invalid lens aperture: $aperture." }
-
-            val noise = if (includeBurstMetadata) {
-                result.get(CaptureResult.SENSOR_NOISE_PROFILE)?.takeIf { profile ->
-                    profile.size == 4 && profile.all { pair ->
-                        pair.first.isFinite() && pair.first >= 0.0 && pair.second.isFinite() && pair.second >= 0.0
-                    }
-                }?.let { profile ->
-                    DoubleArray(8) { i ->
-                        val pair = profile[geometry.sensorSite(i / 2)]
-                        if ((i and 1) == 0) pair.first else pair.second
-                    }
-                }
-            } else null
-            val highlightGains = if (includeBurstMetadata) {
-                result.get(CaptureResult.COLOR_CORRECTION_GAINS)?.let {
-                    floatArrayOf(it.red, (it.greenEven + it.greenOdd) * 0.5f, it.blue)
-                }?.takeIf { it.all { gain -> gain.isFinite() && gain > 0f } }
-            } else null
-
             return Camera2RawInput(
                 image, plane, source.rowStride, source.pixelStride, black, white,
                 gains, shading?.columnCount ?: 0, shading?.rowCount ?: 0,
-                time * 1e-9, iso, aperture, noise, highlightGains ?: floatArrayOf(1f, 1f, 1f),
-                geometry, time, timestamp,
+                iso, geometry, time, timestamp,
                 dynamicBlack != null, dynamicWhite != null, shadingStatus,
             )
         }

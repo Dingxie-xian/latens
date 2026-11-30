@@ -22,7 +22,7 @@ def main():
     root = Path(__file__).resolve().parents[1]
     files = [root / name for name in (
         "build.gradle", "settings.gradle", "gradle.properties", "consumer-rules.pro",
-        "gradlew", "gradlew.bat", "README.md", "THIRD_PARTY_LICENSES.md", ".gitignore",
+        "gradlew", "gradlew.bat", "LICENSE", "README.md", "THIRD_PARTY_LICENSES.md", ".gitignore",
     )]
     for folder in ("gradle", "src", "vendor", "tools", "docs"):
         files.extend(path for path in (root / folder).rglob("*")

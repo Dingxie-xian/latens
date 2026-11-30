@@ -11,10 +11,6 @@
     float[] shadingGains;
     int shadingColumns;
     int shadingRows;
-    double exposureSeconds;
     long exposureTimeNs;
     int iso;
-    float aperture;
-    double[] noiseProfile;
-    float[] highlightColorGains;
 }

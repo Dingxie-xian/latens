@@ -1,7 +1,7 @@
 #include "raw_develop.h"
 
 #include "raw_parallel.h"
-#include "amaze/demosaic.h"
+#include "rcd/demosaic.h"
 #include "fil_highlights.h"
 #include "raw_trace.h"
 #include "vulkan/raw_vulkan.h"
@@ -60,20 +60,6 @@ ShadingRow shadingRow(int y, const BayerRaster& raster, const ShadingGrid& grid)
             grid.gains.data() + size_t(rows.upper) * grid.columns * 4, rows.fraction};
 }
 
-void applyShading(float* mosaic, const BayerRaster& raster, const ShadingGrid& grid) {
-    if (grid.gains.empty()) return;
-    const auto columns = shadingColumns(raster, grid);
-    #pragma omp parallel for schedule(static) num_threads(4)
-    for (int y = 0; y < raster.height; ++y) {
-        const auto shading = shadingRow(y, raster, grid);
-        auto* line = mosaic + size_t(y) * raster.width;
-        for (int x = 0; x < raster.width; ++x) {
-            const int channel = raster.shadingChannels[((y & 1) << 1) | (x & 1)];
-            line[x] *= shading.gain(columns[x], channel);
-        }
-    }
-}
-
 float finishSingleBayer(float* mosaic, const BayerRaster& raster, const ShadingGrid& grid,
                         const std::array<float, 3>& whiteBalance, bool undoBalance) {
     const auto columns = shadingColumns(raster, grid);
@@ -107,33 +93,6 @@ float shadingHeadroom(const ShadingGrid& grid) {
         throw std::invalid_argument("Invalid Camera2 lens shading map.");
     }
     return *std::max_element(grid.gains.begin(), grid.gains.end());
-}
-
-// CalibRaw uses a radius of three sensor pixels for a Bayer demosaic footprint.
-void expandSensorPeak(std::vector<uint8_t>& peak, int width, int height) {
-    constexpr int radius = 3;
-    std::vector<uint8_t> horizontal(peak.size());
-    #pragma omp parallel for schedule(static) num_threads(4)
-    for (int y = 0; y < height; ++y) {
-        const size_t row = size_t(y) * width;
-        for (int x = 0; x < width; ++x) {
-            const int left = std::max(0, x - radius);
-            const int right = std::min(width - 1, x + radius);
-            uint8_t maximum = 0;
-            for (int k = left; k <= right; ++k) maximum = std::max(maximum, peak[row + k]);
-            horizontal[row + x] = maximum;
-        }
-    }
-    #pragma omp parallel for schedule(static) num_threads(4)
-    for (int y = 0; y < height; ++y) {
-        const int top = std::max(0, y - radius);
-        const int bottom = std::min(height - 1, y + radius);
-        for (int x = 0; x < width; ++x) {
-            uint8_t maximum = 0;
-            for (int k = top; k <= bottom; ++k) maximum = std::max(maximum, horizontal[size_t(k) * width + x]);
-            peak[size_t(y) * width + x] = maximum;
-        }
-    }
 }
 
 struct RowCalibration {
@@ -239,7 +198,8 @@ SingleDevelopedFrame developSingleCpu(
 
     TraceSection trace("Flash CPU RCD");
     const auto started = PipelineClock::now();
-    auto rgb = demosaicCpu(RawDemosaic::Rcd, mosaic.get(), raster, calibration.shadingHeadroom * maxBayer);
+    auto rgb = demosaicRcd(mosaic.get(), size_t(width) * height, width, height, raster.cfa,
+                           calibration.shadingHeadroom * maxBayer);
     timings.demosaicMs = elapsedMs(started);
     return {std::move(rgb), saturated, RawDevelopmentBackend::Cpu};
 }
@@ -270,96 +230,6 @@ RawCalibration validateRawPlane(const RawPlane& raw, const BayerRaster& raster) 
     }
     calibration.shadingHeadroom = shadingHeadroom(raw.shading);
     return calibration;
-}
-
-std::vector<float> developMergedBayer(std::vector<float>& mosaic, const BayerRaster& raster,
-                                     const ShadingGrid& shading, float maxBayerSample) {
-    if (raster.width < 2 || raster.height < 2 || raster.activeX < 0 || raster.activeY < 0 ||
-        raster.width > raster.activeWidth - raster.activeX || raster.height > raster.activeHeight - raster.activeY ||
-        mosaic.size() != size_t(raster.width) * raster.height ||
-        !std::all_of(raster.shadingChannels.begin(), raster.shadingChannels.end(), [](int c) { return c >= 0 && c < 4; })) {
-        throw std::invalid_argument("Invalid merged Bayer crop for RCD.");
-    }
-    const float headroom = shadingHeadroom(shading) * std::max(1.0f, maxBayerSample);
-    applyShading(mosaic.data(), raster, shading);
-    return demosaicCpu(RawDemosaic::Rcd, mosaic.data(), raster, headroom);
-}
-
-std::vector<float> demosaicCpu(
-    RawDemosaic demosaic, const float* mosaic, const BayerRaster& raster, float shadingHeadroom
-) {
-    const size_t count = size_t(raster.width) * raster.height;
-    switch (demosaic) {
-        case RawDemosaic::Amaze:
-            return demosaicAmaze(mosaic, count, raster.width, raster.height, raster.cfa, shadingHeadroom);
-        case RawDemosaic::Rcd:
-            return demosaicRcd(mosaic, count, raster.width, raster.height, raster.cfa, shadingHeadroom);
-    }
-    throw std::invalid_argument("Unknown RAW demosaic algorithm.");
-}
-
-DevelopedFrame developRaw(const RawPlane& raw, const BayerRaster& raster, RawDemosaic demosaic) {
-    const auto calibration = validateRawPlane(raw, raster);
-    const int width = raster.width;
-    const int height = raster.height;
-    std::vector<float> mosaic(size_t(width) * height);
-    std::vector<uint8_t> peak(mosaic.size());
-    int saturated = 0;
-    #pragma omp parallel for schedule(static) num_threads(4) reduction(+:saturated)
-    for (int y = 0; y < height; ++y) {
-        const auto* row = raw.samples + size_t(y) * raw.rowStride;
-        for (int x = 0; x < width; ++x) {
-            const auto* sample = row + size_t(x) * raw.pixelStride;
-            const int code = int(sample[0]) | (int(sample[1]) << 8);
-            const int site = ((y & 1) << 1) | (x & 1);
-            const size_t index = size_t(y) * width + x;
-            const float signal = std::clamp(
-                (code - raw.blackLevels[site]) * calibration.inverseWhiteRange[site], 0.0f, 1.0f
-            );
-            mosaic[index] = signal;
-            const bool isSaturated = code >= raw.whiteLevel;
-            saturated += isSaturated;
-            peak[index] = isSaturated ? 255 : std::min(254, static_cast<int>(signal * 255.0f + 0.5f));
-        }
-    }
-    expandSensorPeak(peak, width, height);
-    applyShading(mosaic.data(), raster, raw.shading);
-    auto rgb = demosaicCpu(demosaic, mosaic.data(), raster, calibration.shadingHeadroom);
-    return {std::move(rgb), std::move(peak), saturated};
-}
-
-DevelopedBracket developRawPair(
-    const RawPlane& reference, const RawPlane& highlight, const BayerRaster& raster, RawDevelopmentBackend backend,
-    RawDemosaic demosaic
-) {
-    if (demosaic != RawDemosaic::Amaze && demosaic != RawDemosaic::Rcd) {
-        throw std::invalid_argument("Unknown RAW demosaic algorithm.");
-    }
-    switch (backend) {
-        case RawDevelopmentBackend::Auto:
-            try {
-                return {developRawPairVulkan(reference, highlight, raster, demosaic, false),
-                        RawDevelopmentBackend::VulkanRaw};
-            } catch (const std::runtime_error&) {
-                // Both frames are retried on CPU when Vulkan initialization or execution fails.
-            } catch (const std::bad_alloc&) {
-                // Vulkan intermediates have already been released.
-            }
-            [[fallthrough]];
-        case RawDevelopmentBackend::Cpu:
-            return {{developRaw(reference, raster, demosaic), developRaw(highlight, raster, demosaic)},
-                    RawDevelopmentBackend::Cpu};
-        case RawDevelopmentBackend::VulkanRaw:
-            return {developRawPairVulkan(reference, highlight, raster, demosaic, false), backend};
-        case RawDevelopmentBackend::VulkanAmaze:
-            if (demosaic != RawDemosaic::Amaze) {
-                throw std::invalid_argument("Use the Vulkan backend to run RCD on the GPU.");
-            }
-            [[fallthrough]];
-        case RawDevelopmentBackend::Vulkan:
-            return {developRawPairVulkan(reference, highlight, raster, demosaic, true), backend};
-    }
-    throw std::invalid_argument("Unknown RAW development backend.");
 }
 
 SingleDevelopedFrame developSingleRaw(

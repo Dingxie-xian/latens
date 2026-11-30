@@ -46,29 +46,11 @@ struct ShadingAxisSample {
     float fraction;
 };
 
-struct DevelopedFrame {
-    std::vector<float> rgb;
-    // Maximum of the pre-shading RAW neighborhood used for HDR weighting.
-    std::vector<uint8_t> sensorPeak;
-    int saturatedPhotosites;
-};
-
 enum class RawDevelopmentBackend {
     Cpu = 0,
     VulkanRaw = 1,
-    VulkanAmaze = 2,
     Auto = 3,
     Vulkan = 4,
-};
-
-enum class RawDemosaic {
-    Amaze = 0,
-    Rcd = 1,
-};
-
-struct DevelopedBracket {
-    std::array<DevelopedFrame, 2> frames;
-    RawDevelopmentBackend backend;
 };
 
 struct SingleDevelopTimings {
@@ -94,16 +76,6 @@ struct SingleDevelopedFrame {
 
 RawCalibration validateRawPlane(const RawPlane& raw, const BayerRaster& raster);
 ShadingAxisSample shadingSample(int pixel, int activeSize, int mapSize);
-std::vector<float> demosaicCpu(
-    RawDemosaic demosaic, const float* mosaic, const BayerRaster& raster, float shadingHeadroom
-);
-std::vector<float> developMergedBayer(std::vector<float>& mosaic, const BayerRaster& raster,
-                                     const ShadingGrid& shading, float maxBayerSample);
-DevelopedFrame developRaw(const RawPlane& raw, const BayerRaster& raster, RawDemosaic demosaic = RawDemosaic::Rcd);
-DevelopedBracket developRawPair(
-    const RawPlane& reference, const RawPlane& highlight, const BayerRaster& raster, RawDevelopmentBackend backend,
-    RawDemosaic demosaic = RawDemosaic::Rcd
-);
 SingleDevelopedFrame developSingleRaw(
     const RawPlane& raw, const BayerRaster& raster, const std::array<float, 3>& whiteBalance,
     RawDevelopmentBackend backend, bool highlights, SingleDevelopTimings& timings

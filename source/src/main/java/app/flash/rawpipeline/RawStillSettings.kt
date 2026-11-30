@@ -5,7 +5,7 @@ import android.hardware.camera2.CaptureRequest
 import android.hardware.camera2.CaptureResult
 import android.hardware.camera2.TotalCaptureResult
 
-/** Request settings shared by single-frame and bracketed Bayer capture. */
+/** Request settings for Camera2 Bayer capture. */
 internal class RawStillSettings(private val characteristics: CameraCharacteristics) {
     private val requestKeys = characteristics.availableCaptureRequestKeys.orEmpty().toSet()
 
