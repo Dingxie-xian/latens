@@ -1,0 +1,10 @@
+source/.gradle/
+source/.kotlin/
+source/.idea/
+source/.cxx/
+source/build/
+source/local.properties
+*.iml
+*.jks
+*.keystore
+.DS_Store

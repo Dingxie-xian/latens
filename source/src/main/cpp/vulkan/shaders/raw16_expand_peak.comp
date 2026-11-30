@@ -1,0 +1,59 @@
+#version 450
+
+layout(local_size_x = 8, local_size_y = 8) in;
+layout(std430, binding = 3) buffer Readback { uint words[]; } readback;
+
+layout(push_constant) uniform Geometry {
+    uvec4 plane;
+    uvec4 grid;
+} geometry;
+
+const int radius = 3;
+const int tileWords = 8;
+const int tileRows = 8;
+const uvec4 shifts = uvec4(0, 8, 16, 24);
+shared uint horizontal[tileRows + 2 * radius][tileWords];
+
+uvec4 unpackWord(uint value) {
+    return (uvec4(value) >> shifts) & 255u;
+}
+
+uint packWord(uvec4 values) {
+    uvec4 packed = values << shifts;
+    return packed.x | packed.y | packed.z | packed.w;
+}
+
+uvec4 readSites(int x, int y) {
+    if (x < 0 || x >= int(geometry.grid.w)) return uvec4(0);
+    return unpackWord(readback.words[(geometry.plane.y + uint(y)) * geometry.grid.w + uint(x)]);
+}
+
+uint horizontalMax(int x, int y) {
+    y = clamp(y, 0, int(geometry.plane.y) - 1);
+    uvec4 left = readSites(x - 1, y);
+    uvec4 center = readSites(x, y);
+    uvec4 right = readSites(x + 1, y);
+    uvec4 peaks = max(center, max(uvec4(left.yzw, center.x), uvec4(left.zw, center.xy)));
+    peaks = max(peaks, max(uvec4(left.w, center.xyz), uvec4(center.yzw, right.x)));
+    peaks = max(peaks, max(uvec4(center.zw, right.xy), uvec4(center.w, right.xyz)));
+    return packWord(peaks);
+}
+
+void main() {
+    int x = int(gl_GlobalInvocationID.x);
+    int tileTop = tileRows * int(gl_WorkGroupID.y);
+    int column = int(gl_LocalInvocationID.x);
+    int row = int(gl_LocalInvocationID.y);
+    for (int i = row; i < tileRows + 2 * radius; i += tileRows) {
+        horizontal[i][column] = horizontalMax(x, tileTop + i - radius);
+    }
+    barrier();
+
+    int y = tileTop + row;
+    if (x >= int(geometry.grid.w) || y >= int(geometry.plane.y)) return;
+    uvec4 peaks = uvec4(0);
+    for (int i = row; i <= row + 2 * radius; ++i) {
+        peaks = max(peaks, unpackWord(horizontal[i][column]));
+    }
+    readback.words[uint(y) * geometry.grid.w + uint(x)] = packWord(peaks);
+}

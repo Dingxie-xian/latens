@@ -1,0 +1,31 @@
+pluginManagement {
+    resolutionStrategy.eachPlugin {
+        switch (requested.id.id) {
+            case 'com.android.library':
+                useModule("com.android.tools.build:gradle:${requested.version}")
+                break
+            case 'org.jetbrains.kotlin.android':
+                useModule("org.jetbrains.kotlin:kotlin-gradle-plugin:${requested.version}")
+                break
+        }
+    }
+    repositories {
+        mavenCentral()
+        def mirror = providers.gradleProperty('flashGoogleMaven').orNull
+        if (mirror != null) maven { url = uri(mirror) }
+        else google()
+        gradlePluginPortal()
+    }
+}
+
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        mavenCentral()
+        def mirror = providers.gradleProperty('flashGoogleMaven').orNull
+        if (mirror != null) maven { url = uri(mirror) }
+        else google()
+    }
+}
+
+rootProject.name = 'rawpipeline'

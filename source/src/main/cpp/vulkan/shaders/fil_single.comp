@@ -1,0 +1,118 @@
+#version 450
+#extension GL_GOOGLE_include_directive : require
+// SPDX-License-Identifier: GPL-3.0-only
+// FILCamera opposed reconstruction adapter. See vendor/filcamera/UPSTREAM.md.
+
+layout(local_size_x = 16, local_size_y = 16, local_size_y_id = 0) in;
+layout(std430, binding = 0) readonly buffer Raw { uint raw[]; };
+layout(std430, binding = 1) buffer Parameters { uint p[]; };
+layout(std430, binding = 2) buffer Mosaic { float cfa[]; };
+layout(std430, binding = 3) buffer Recovered { float green[]; };
+
+// Slots 15..28 and 46..52 are also read by the supplied FILCamera passes.
+float f(uint i) { return uintBitsToFloat(p[i]); }
+int mirror(int x, int n) { return x < 0 ? -x : (x >= n ? 2 * n - 2 - x : x); }
+uint site(int x, int y) { return uint((y & 1) * 2 + (x & 1)); }
+float c(int x, int y) { return cfa[mirror(y, int(p[1])) * int(p[0]) + mirror(x, int(p[0]))]; }
+
+// The old film app's final pass is constant-folded away. Camera2 shading is
+// applied separately below, after dividing the temporary white balance out.
+float shade(uint channel, uint x, uint y) { return 1.0; }
+#include "highlights.glsl"
+
+#if FIL_FIXED_PASS == 0
+shared uint clippedCount;
+
+uint raw16(uint offset) {
+    uint word = offset >> 2u;
+    uint lane = offset & 3u;
+    uint value = raw[word] >> (8u * lane);
+    if (lane == 3u) value |= raw[word + 1u] << 8u;
+    return value & 65535u;
+}
+
+void writeSample(uint code, uint x, uint y) {
+    uint s = site(int(x), int(y));
+    precise float value = max(0.0, (float(code) - f(20 + s)) / (f(24) - f(20 + s)));
+    cfa[y * p[0] + x] = p[29] == 0 ? value : value * f(25 + p[16 + s]);
+}
+
+void prepare(uvec2 pixel) {
+    if (gl_LocalInvocationIndex == 0u) clippedCount = 0u;
+    barrier();
+    uint x = pixel.x * 2u;
+    uint y = pixel.y;
+    if (x < p[0] && y < p[1]) {
+        uint offset = y * p[6] + x * p[7];
+        bool two = x + 1u < p[0];
+        uint first;
+        uint second = 0u;
+        if (two && p[7] == 2u && (offset & 3u) == 0u) {
+            uint word = raw[offset >> 2u];
+            first = word & 65535u;
+            second = word >> 16u;
+        } else {
+            first = raw16(offset);
+            if (two) second = raw16(offset + p[7]);
+        }
+        uint white = uint(f(24));
+        uint count = uint(first >= white);
+        writeSample(first, x, y);
+        if (two) {
+            count += uint(second >= white);
+            writeSample(second, x + 1u, y);
+        }
+        if (count != 0u) atomicAdd(clippedCount, count);
+    }
+    barrier();
+    if (gl_LocalInvocationIndex == 0u && clippedCount != 0u) atomicAdd(p[54], clippedCount);
+}
+#endif
+
+#if FIL_FIXED_PASS == 13
+shared uint maxBayer;
+
+float lensGain(uvec2 pixel, uint channel) {
+    uint cols = p[8];
+    if (cols == 0u) return 1.0;
+    uint gridStart = p[14];
+    uint axes = gridStart + cols * p[9] * 4u;
+    uint column = axes + 3u * pixel.x;
+    uint row = axes + 3u * (p[0] + pixel.y);
+    uint left = p[column] * 4u;
+    uint right = p[column + 1u] * 4u;
+    uint top = gridStart + p[row] * cols * 4u + channel;
+    uint bottom = gridStart + p[row + 1u] * cols * 4u + channel;
+    float a = f(top + left), b = f(top + right);
+    float c0 = f(bottom + left), d = f(bottom + right);
+    float topGain = fma(b - a, f(column + 2u), a);
+    float bottomGain = fma(d - c0, f(column + 2u), c0);
+    return fma(bottomGain - topGain, f(row + 2u), topGain);
+}
+
+void finish(uvec2 pixel) {
+    if (gl_LocalInvocationIndex == 0u) maxBayer = 0u;
+    barrier();
+    if (pixel.x < p[0] && pixel.y < p[1]) {
+        uint index = pixel.y * p[0] + pixel.x;
+        uint s = site(int(pixel.x), int(pixel.y));
+        float value = p[52] == 0u ? cfa[index] : green[index];
+        if (p[29] != 0) value /= f(25 + p[16 + s]);
+        if (value > 1.0) atomicMax(maxBayer, floatBitsToUint(value));
+        cfa[index] = value * lensGain(pixel, p[10 + s]);
+    }
+    barrier();
+    if (gl_LocalInvocationIndex == 0u && maxBayer != 0u) atomicMax(p[53], maxBayer);
+}
+#endif
+
+void main() {
+    uvec2 pixel = gl_GlobalInvocationID.xy;
+#if FIL_FIXED_PASS == 0
+    prepare(pixel);
+#elif FIL_FIXED_PASS == 13
+    finish(pixel);
+#else
+    highlights(uint(FIL_FIXED_PASS), pixel.x, pixel.y);
+#endif
+}

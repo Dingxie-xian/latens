@@ -1,0 +1,41 @@
+plugins {
+    id 'com.android.library' version '8.11.1'
+    id 'org.jetbrains.kotlin.android' version '2.2.20'
+}
+
+android {
+    namespace = 'app.flash.rawpipeline'
+    compileSdk = 36
+    ndkVersion = '28.2.13676358'
+
+    defaultConfig {
+        minSdk = 29
+        testInstrumentationRunner 'app.flash.rawpipeline.BurstMergeInstrumentation'
+        ndk {
+            abiFilters 'arm64-v8a'
+        }
+        externalNativeBuild {
+            cmake {
+                arguments "-DRAWPIPELINE_OPENMP=${providers.gradleProperty('rawPipelineOpenMp').getOrElse('ON')}",
+                          "-DRAWPIPELINE_MAX_WORKERS=${providers.gradleProperty('rawPipelineMaxWorkers').getOrElse('4')}"
+            }
+        }
+        consumerProguardFiles 'consumer-rules.pro'
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    externalNativeBuild {
+        cmake {
+            path = file('src/main/cpp/CMakeLists.txt')
+            version = '3.22.1'
+        }
+    }
+}
+
+kotlin {
+    compilerOptions.jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+}
