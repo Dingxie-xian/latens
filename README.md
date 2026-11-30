@@ -1,8 +1,8 @@
-# Latens
+# Latens — Android RAW Image Processing Pipeline
 
 **A minimal RAW → scene-linear RGB pipeline for Android.**
 
-Latens is a minimal RAW development library that preserves the latent image. Formerly named RAW Pipeline, it turns one Android Camera2 Bayer `RAW_SENSOR` frame into scene-linear, interleaved Float32 RGB for downstream computational photography. It keeps the sensor orientation and preserves negative values and highlight headroom. Its design follows **minimal necessary processing**: a short development path that prepares a high-precision image for later algorithms, rather than a complete camera, editor, or JPEG rendering application.
+Latens is a minimal RAW development library that preserves the latent image. It is a lightweight Camera2 `RAW_SENSOR` to scene-linear RGB processing pipeline for Android computational photography. Formerly named RAW Pipeline, this Android RAW image processing library converts one Bayer RAW frame and matching camera metadata into interleaved Float32 RGB. It keeps the sensor orientation and preserves negative values and highlight headroom. Its design follows **minimal necessary processing**: a short development path that prepares a high-precision image for later algorithms, rather than a complete camera, editor, or JPEG rendering application.
 
 For HDR and other computational photography workflows, Latens provides a single-frame linear RGB base with optional highlight reconstruction, RCD demosaicing, lens shading correction, and chroma denoising.
 
@@ -68,7 +68,7 @@ rawCapture.capture(session, previewResult, workerExecutor) { result ->
 
 `characteristics`, `rawSize`, `session`, `previewResult`, `workerExecutor`, `consumeLinearRgb` and `reportCaptureError` belong to the host app. Process or copy the captured RAW before the capture callback returns; the camera `Image` is then released automatically. Close each `LinearRgbImage` after use. `copyRowsTo` copies the requested rows; the host must manage its own output buffer.
 
-When upgrading from v0.2.1, replace imports from `app.flash.rawpipeline` with `com.dingxie.latens` and use the new AAR. The previous package remains available in the [v0.2.1 release](https://github.com/Dingxie-xian/latens/releases/tag/v0.2.1).
+When upgrading from v0.2.1, replace imports from `app.flash.rawpipeline` with `com.dingxie.latens` and use the new AAR. The previous package remains available in the [v0.2.1 release](https://github.com/Dingxie-xian/latens-raw/releases/tag/v0.2.1).
 
 ## Build from source
 
@@ -81,7 +81,7 @@ cd source
 
 On Windows use `gradlew.bat assembleRelease`. The output is `source/build/outputs/aar/latens-release.aar`. To build without OpenMP, use `./gradlew assembleRelease -PrawPipelineOpenMp=OFF`. Rebuilt binaries may have a different hash from the release AAR.
 
-The [validation notes](docs/VALIDATION.md) describe the single-frame release. The [compat/v0.2.0 branch](https://github.com/Dingxie-xian/latens/tree/compat/v0.2.0) provides the previous bracket and demosaicing APIs.
+The [validation notes](docs/VALIDATION.md) describe the single-frame release. The [compat/v0.2.0 branch](https://github.com/Dingxie-xian/latens-raw/tree/compat/v0.2.0) provides the previous bracket and demosaicing APIs.
 
 ## License and attribution
 

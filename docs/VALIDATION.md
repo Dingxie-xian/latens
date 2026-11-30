@@ -8,7 +8,7 @@ On Xiaomi 13, with the screen on and the test activity in the foreground, 12 sam
 
 ## RAW Pipeline v0.2.1
 
-v0.2.1 packages the same single-frame processing path as v0.2.0. The production build contains the single-frame Camera2 entry point, FILCamera highlight reconstruction, lens shading, RCD, chroma denoise and color transformation. The old capture bracket, BurstMerge, CalibRaw HDR and AMaZE APIs are available on [compat/v0.2.0](https://github.com/Dingxie-xian/latens/tree/compat/v0.2.0) and in the [v0.2.0 release](https://github.com/Dingxie-xian/latens/releases/tag/v0.2.0). Apps using those legacy APIs should keep using that version. Single-frame apps can continue using the v0.2.1 AAR with its original package.
+v0.2.1 packages the same single-frame processing path as v0.2.0. The production build contains the single-frame Camera2 entry point, FILCamera highlight reconstruction, lens shading, RCD, chroma denoise and color transformation. The old capture bracket, BurstMerge, CalibRaw HDR and AMaZE APIs are available on [compat/v0.2.0](https://github.com/Dingxie-xian/latens-raw/tree/compat/v0.2.0) and in the [v0.2.0 release](https://github.com/Dingxie-xian/latens-raw/releases/tag/v0.2.0). Apps using those legacy APIs should keep using that version. Single-frame apps can continue using the v0.2.1 AAR with its original package.
 
 | Check | Result |
 | --- | --- |
@@ -19,4 +19,4 @@ v0.2.1 packages the same single-frame processing path as v0.2.0. The production 
 
 The [cross-device timings](PERFORMANCE.md) are the historical v0.2.0 single-frame measurements. The v0.2.1 replay verifies output equivalence for the tested cases. Those results do not remeasure latency or qualify additional devices.
 
-The v0.3.0 release asset and its corresponding source are identified by SHA-256 in [SOURCE_MANIFEST.json](../source/SOURCE_MANIFEST.json) and in the release's checksum file. To inspect the previous snapshot and build record, use the [v0.2.0 validation notes](https://github.com/Dingxie-xian/latens/blob/v0.2.0/docs/VALIDATION.md).
+The v0.3.0 release asset and its corresponding source are identified by SHA-256 in [SOURCE_MANIFEST.json](../source/SOURCE_MANIFEST.json) and in the release's checksum file. To inspect the previous snapshot and build record, use the [v0.2.0 validation notes](https://github.com/Dingxie-xian/latens-raw/blob/v0.2.0/docs/VALIDATION.md).

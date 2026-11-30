@@ -1,4 +1,4 @@
-# Latens
+# Latens — Android RAW Processing Pipeline
 
 **面向 Android Camera2 的极简、高性能 RAW 显影管线。**
 
@@ -32,7 +32,7 @@ Camera2 RAW_SENSOR 与同帧元数据
 
 ## 接入与构建
 
-从 [v0.3.0 AAR](artifacts/latens-v0.3.0-release.aar) 引入库，在 Camera2 会话中配置 `RawSingleCapture.surface`，然后在采集回调内用 `RawPipeline.process(capture, SingleRawOptions())` 显影。结果 `LinearRgbImage` 使用后须关闭；通过 `copyRowsTo` 按行复制 Float32 RGB。请参阅 [英文首页示例](README.md#use-the-aar)和[技术说明](docs/TECHNOLOGY.md)。从 v0.2.1 升级时，需要将 `app.flash.rawpipeline` 导入路径改为 `com.dingxie.latens`。旧包名仍可使用 [v0.2.1 发行版](https://github.com/Dingxie-xian/latens/releases/tag/v0.2.1)。
+从 [v0.3.0 AAR](artifacts/latens-v0.3.0-release.aar) 引入库，在 Camera2 会话中配置 `RawSingleCapture.surface`，然后在采集回调内用 `RawPipeline.process(capture, SingleRawOptions())` 显影。结果 `LinearRgbImage` 使用后须关闭；通过 `copyRowsTo` 按行复制 Float32 RGB。请参阅 [英文首页示例](README.md#use-the-aar)和[技术说明](docs/TECHNOLOGY.md)。从 v0.2.1 升级时，需要将 `app.flash.rawpipeline` 导入路径改为 `com.dingxie.latens`。旧包名仍可使用 [v0.2.1 发行版](https://github.com/Dingxie-xian/latens-raw/releases/tag/v0.2.1)。
 
 使用 JDK 17 或 21、Android SDK 36、NDK `28.2.13676358` 和 CMake `3.22.1`，在 `source` 目录运行：
 
@@ -40,7 +40,7 @@ Camera2 RAW_SENSOR 与同帧元数据
 ./gradlew assembleRelease
 ```
 
-Windows 使用 `gradlew.bat assembleRelease`。首次构建可能下载 Gradle 与 Maven 依赖。构建产物为 `source/build/outputs/aar/latens-release.aar`。重新构建的 AAR 可能与发布包有不同的哈希。旧双帧与去马赛克接口见 [compat/v0.2.0 分支](https://github.com/Dingxie-xian/latens/tree/compat/v0.2.0)。
+Windows 使用 `gradlew.bat assembleRelease`。首次构建可能下载 Gradle 与 Maven 依赖。构建产物为 `source/build/outputs/aar/latens-release.aar`。重新构建的 AAR 可能与发布包有不同的哈希。旧双帧与去马赛克接口见 [compat/v0.2.0 分支](https://github.com/Dingxie-xian/latens-raw/tree/compat/v0.2.0)。
 
 ## 开源许可
 

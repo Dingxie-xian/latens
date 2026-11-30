@@ -14,4 +14,4 @@ The original license texts, file headers and attribution notices remain attached
 
 The complete [FILCamera upstream notices](licenses/upstream/FILCamera-THIRD_PARTY_NOTICES.md) are preserved at the pinned revision. They also describe other features of the upstream application.
 
-See [GPLv3](LICENSE), [Boost 1.0](licenses/Boost-1.0.txt) and the individual component notices. The older [compat/v0.2.0 snapshot](https://github.com/Dingxie-xian/latens/tree/compat/v0.2.0) carries its own notices and licenses.
+See [GPLv3](LICENSE), [Boost 1.0](licenses/Boost-1.0.txt) and the individual component notices. The older [compat/v0.2.0 snapshot](https://github.com/Dingxie-xian/latens-raw/tree/compat/v0.2.0) carries its own notices and licenses.
