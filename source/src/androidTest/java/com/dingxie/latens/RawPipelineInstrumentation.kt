@@ -1,4 +1,4 @@
-package app.flash.rawpipeline
+package com.dingxie.latens
 
 import android.Manifest
 import android.annotation.SuppressLint

@@ -1,4 +1,4 @@
-package app.flash.rawpipeline
+package com.dingxie.latens
 
 import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CaptureResult
@@ -237,7 +237,7 @@ object RawPipeline {
 
 internal object NativePipeline {
     init {
-        System.loadLibrary("rawpipeline")
+        System.loadLibrary("latens")
     }
 
     external fun processSingle(

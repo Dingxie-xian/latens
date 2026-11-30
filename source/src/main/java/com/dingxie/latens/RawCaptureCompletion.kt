@@ -1,4 +1,4 @@
-package app.flash.rawpipeline
+package com.dingxie.latens
 
 import android.util.Log
 import java.util.concurrent.Executor

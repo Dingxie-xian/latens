@@ -1,8 +1,10 @@
-# RAW Pipeline
+# Latens
 
-**A minimal, performance-focused Android Camera2 RAW development library.**
+**A minimal RAW → scene-linear RGB pipeline for Android.**
 
-RAW Pipeline v0.2.1 turns one Camera2 Bayer `RAW_SENSOR` frame into scene-linear, interleaved Float32 RGB for downstream computational photography. It keeps the sensor orientation and preserves negative values and highlight headroom. Its design follows **minimal necessary processing**: a short development path that prepares a high-precision image for later algorithms, rather than a complete camera, editor, or JPEG rendering application.
+Latens is a minimal RAW development library that preserves the latent image. Formerly named RAW Pipeline, it turns one Android Camera2 Bayer `RAW_SENSOR` frame into scene-linear, interleaved Float32 RGB for downstream computational photography. It keeps the sensor orientation and preserves negative values and highlight headroom. Its design follows **minimal necessary processing**: a short development path that prepares a high-precision image for later algorithms, rather than a complete camera, editor, or JPEG rendering application.
+
+For HDR and other computational photography workflows, Latens provides a single-frame linear RGB base with optional highlight reconstruction, RCD demosaicing, lens shading correction, and chroma denoising.
 
 [中文说明](README.zh-CN.md) · [Technology and implementation](docs/TECHNOLOGY.md) · [Performance and measurement limits](docs/PERFORMANCE.md) · [Snapshot validation](docs/VALIDATION.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
 
@@ -34,20 +36,20 @@ Supported build target: Android 10 / API 29 or later, `arm64-v8a`, and a Camera2
 
 ## Use the AAR
 
-The [v0.2.1 AAR](artifacts/rawpipeline-v0.2.1-release.aar) targets ARM64. SHA-256: `99609bcdd3716b8fdd4119475d31df9b116a247e4820a117487d6c2621a08b49`. Add it to the host application's `libs` folder and include it as a local dependency. The host needs the Kotlin standard library.
+The [v0.3.0 AAR](artifacts/latens-v0.3.0-release.aar) targets ARM64. SHA-256: `41336656edc934b1b6c97984a39f2d1b95f86f2207b5db0bdb3f872e4d113eaf`. Add it to the host application's `libs` folder and include it as a local dependency. The host needs the Kotlin standard library.
 
 ```kotlin
 dependencies {
-    implementation(files("libs/rawpipeline-v0.2.1-release.aar"))
+    implementation(files("libs/latens-v0.3.0-release.aar"))
 }
 ```
 
 Create `RawSingleCapture` for the camera's `CameraCharacteristics` and RAW size, include its `surface` in the Camera2 session, and supply a settled preview capture result. Perform processing on a worker executor:
 
 ```kotlin
-import app.flash.rawpipeline.RawPipeline
-import app.flash.rawpipeline.RawSingleCapture
-import app.flash.rawpipeline.SingleRawOptions
+import com.dingxie.latens.RawPipeline
+import com.dingxie.latens.RawSingleCapture
+import com.dingxie.latens.SingleRawOptions
 import java.nio.FloatBuffer
 
 val rawCapture = RawSingleCapture(characteristics, rawSize)
@@ -66,6 +68,8 @@ rawCapture.capture(session, previewResult, workerExecutor) { result ->
 
 `characteristics`, `rawSize`, `session`, `previewResult`, `workerExecutor`, `consumeLinearRgb` and `reportCaptureError` belong to the host app. Process or copy the captured RAW before the capture callback returns; the camera `Image` is then released automatically. Close each `LinearRgbImage` after use. `copyRowsTo` copies the requested rows; the host must manage its own output buffer.
 
+When upgrading from v0.2.1, replace imports from `app.flash.rawpipeline` with `com.dingxie.latens` and use the new AAR. The previous package remains available in the [v0.2.1 release](https://github.com/Dingxie-xian/latens/releases/tag/v0.2.1).
+
 ## Build from source
 
 Requirements: JDK 17 or 21, Android SDK platform 36, Android NDK `28.2.13676358`, CMake `3.22.1`, and Gradle 8.13 through the supplied wrapper. Set `ANDROID_HOME` or configure a local Android SDK path. The first build may download Gradle and Maven dependencies.
@@ -75,12 +79,12 @@ cd source
 ./gradlew assembleRelease
 ```
 
-On Windows use `gradlew.bat assembleRelease`. The output is `source/build/outputs/aar/rawpipeline-release.aar`. To build without OpenMP, use `./gradlew assembleRelease -PrawPipelineOpenMp=OFF`. Rebuilt binaries may have a different hash from the release AAR.
+On Windows use `gradlew.bat assembleRelease`. The output is `source/build/outputs/aar/latens-release.aar`. To build without OpenMP, use `./gradlew assembleRelease -PrawPipelineOpenMp=OFF`. Rebuilt binaries may have a different hash from the release AAR.
 
-The [validation notes](docs/VALIDATION.md) describe the single-frame release. The [compat/v0.2.0 branch](https://github.com/Dingxie-xian/raw-pipeline/tree/compat/v0.2.0) provides the previous bracket and demosaicing APIs.
+The [validation notes](docs/VALIDATION.md) describe the single-frame release. The [compat/v0.2.0 branch](https://github.com/Dingxie-xian/latens/tree/compat/v0.2.0) provides the previous bracket and demosaicing APIs.
 
 ## License and attribution
 
-Original project contributions in v0.2.1 are licensed under **GPL-3.0-only**. Third-party code retains its file and component licenses. See [LICENSE](LICENSE) and [third-party notices](THIRD_PARTY_NOTICES.md) for the full texts, credits and provenance.
+Original project contributions in v0.3.0 are licensed under **GPL-3.0-only**. Third-party code retains its file and component licenses. See [LICENSE](LICENSE) and [third-party notices](THIRD_PARTY_NOTICES.md) for the full texts, credits and provenance.
 
 Corresponding source for the AAR is provided with the release. Follow GPLv3's source and notice requirements when distributing the library.

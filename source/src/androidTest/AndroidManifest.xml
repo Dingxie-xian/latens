@@ -1,7 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.CAMERA" />
     <application>
-        <activity android:name="app.flash.rawpipeline.RawPipelineSmokeActivity" android:exported="true"
+        <activity android:name="com.dingxie.latens.RawPipelineSmokeActivity" android:exported="true"
             android:permission="android.permission.DUMP" />
     </application>
 </manifest>

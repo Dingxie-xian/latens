@@ -1,6 +1,6 @@
 # Third-party notices and source provenance
 
-The original license texts, file headers and attribution notices remain attached to the included code. This document summarizes the v0.2.1 source snapshot; it does not replace individual license texts or grant additional rights.
+The original license texts, file headers and attribution notices remain attached to the included code. This document summarizes the v0.3.0 source snapshot; it does not replace individual license texts or grant additional rights.
 
 | Component | Use in this snapshot | Upstream and applicable terms |
 |---|---|---|
@@ -14,4 +14,4 @@ The original license texts, file headers and attribution notices remain attached
 
 The complete [FILCamera upstream notices](licenses/upstream/FILCamera-THIRD_PARTY_NOTICES.md) are preserved at the pinned revision. They also describe other features of the upstream application.
 
-See [GPLv3](LICENSE), [Boost 1.0](licenses/Boost-1.0.txt) and the individual component notices. The older [compat/v0.2.0 snapshot](https://github.com/Dingxie-xian/raw-pipeline/tree/compat/v0.2.0) carries its own notices and licenses.
+See [GPLv3](LICENSE), [Boost 1.0](licenses/Boost-1.0.txt) and the individual component notices. The older [compat/v0.2.0 snapshot](https://github.com/Dingxie-xian/latens/tree/compat/v0.2.0) carries its own notices and licenses.

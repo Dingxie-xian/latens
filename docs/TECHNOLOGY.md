@@ -19,6 +19,6 @@ The implementation combines compatible per-pixel operations, uses ARM64 FP32 NEO
 
 ## Scope and dependencies
 
-Core code is Kotlin plus C++17 / JNI, GLSL and SPIR-V, built by Android Gradle Plugin, CMake and the Android NDK. The main branch builds the single-frame library. The previous compatibility APIs are available on [compat/v0.2.0](https://github.com/Dingxie-xian/raw-pipeline/tree/compat/v0.2.0). See [third-party notices](../THIRD_PARTY_NOTICES.md) for the included components, provenance and licenses.
+Core code is Kotlin plus C++17 / JNI, GLSL and SPIR-V, built by Android Gradle Plugin, CMake and the Android NDK. The main branch builds the single-frame library. The previous compatibility APIs are available on [compat/v0.2.0](https://github.com/Dingxie-xian/latens/tree/compat/v0.2.0). See [third-party notices](../THIRD_PARTY_NOTICES.md) for the included components, provenance and licenses.
 
 The source is a standalone Android library, not a capture UI, file decoder, JPEG encoder or full imaging application. It requires a compatible Camera2 Bayer RAW stream; real sensor support, metadata quality and GPU behavior vary between devices.

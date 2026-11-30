@@ -1,6 +1,6 @@
-# RAW Pipeline v0.2.1 source
+# Latens v0.3.0 source
 
-This is the buildable Android ARM64 source for the published RAW Pipeline v0.2.1 AAR. Its default single-frame path is Camera2 RAW16 calibration → FILCamera-derived highlight reconstruction → optional lens shading → RCD → chroma denoise → white balance and linear Float32 RGB.
+This is the buildable Android ARM64 source for the published Latens v0.3.0 AAR. Its default single-frame path is Camera2 RAW16 calibration → FILCamera-derived highlight reconstruction → optional lens shading → RCD → chroma denoise → white balance and linear Float32 RGB.
 
 ## Build
 
@@ -12,7 +12,7 @@ Create `RawSingleCapture` from the target camera characteristics and RAW size. A
 
 ## License and notices
 
-Original project contributions in v0.2.1 are offered under [GPL-3.0-only](LICENSE). Upstream files retain their component licenses.
+Original project contributions in v0.3.0 are offered under [GPL-3.0-only](LICENSE). Upstream files retain their component licenses.
 
 See [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md), the license files and source headers under `vendor/`, and the supplementary [Boost-licensed helper notice](vendor/librtprocess/BOOST-NOTICE.md). The FILCamera directory includes its original notice inventory. Distributors should provide the corresponding source and notices and review their applicable obligations.
 

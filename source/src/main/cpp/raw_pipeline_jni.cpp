@@ -156,7 +156,7 @@ jlong runNative(JNIEnv& env, Work&& work) {
 } // namespace flash::rawpipeline
 
 extern "C" JNIEXPORT jlong JNICALL
-Java_app_flash_rawpipeline_NativePipeline_processSingle(
+Java_com_dingxie_latens_NativePipeline_processSingle(
     JNIEnv* jni, jobject, jobject frame, jintArray bounds, jintArray cfa, jintArray shadingChannels,
     jfloatArray whiteBalance, jfloatArray colorMatrix, jint backend, jboolean highlights,
     jintArray summary, jdoubleArray stageMs
@@ -198,12 +198,12 @@ Java_app_flash_rawpipeline_NativePipeline_processSingle(
 }
 
 extern "C" JNIEXPORT jobject JNICALL
-Java_app_flash_rawpipeline_NativePipeline_viewPixels(JNIEnv* env, jobject, jlong handle) {
+Java_com_dingxie_latens_NativePipeline_viewPixels(JNIEnv* env, jobject, jlong handle) {
     auto& rgb = *reinterpret_cast<std::vector<float>*>(handle);
     return env->NewDirectByteBuffer(rgb.data(), jlong(rgb.size() * sizeof(float)));
 }
 
 extern "C" JNIEXPORT void JNICALL
-Java_app_flash_rawpipeline_NativePipeline_releasePixels(JNIEnv*, jobject, jlong handle) {
+Java_com_dingxie_latens_NativePipeline_releasePixels(JNIEnv*, jobject, jlong handle) {
     delete reinterpret_cast<std::vector<float>*>(handle);
 }

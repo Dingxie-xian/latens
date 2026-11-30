@@ -1,4 +1,4 @@
-package app.flash.rawpipeline
+package com.dingxie.latens
 
 import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CaptureRequest

@@ -1,7 +1,7 @@
--keep class app.flash.rawpipeline.NativePipeline {
+-keep class com.dingxie.latens.NativePipeline {
     native <methods>;
 }
--keepclassmembers class app.flash.rawpipeline.Camera2RawInput {
+-keepclassmembers class com.dingxie.latens.Camera2RawInput {
     android.media.Image imageOwner;
     java.nio.ByteBuffer plane;
     int rowStride;

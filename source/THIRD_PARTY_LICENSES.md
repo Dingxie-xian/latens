@@ -1,6 +1,6 @@
 # 第三方来源和许可证
 
-本清单适用于 RAW Pipeline v0.2.1。各组件沿用原许可证，源文件中的版权声明随源码保留。
+本清单适用于 Latens v0.3.0。各组件沿用原许可证，源文件中的版权声明随源码保留。
 
 | 组件 | 上游固定版本和许可证 | 本模块的文件及改动 |
 | --- | --- | --- |
@@ -19,7 +19,7 @@
 
 ```powershell
 .\gradlew.bat assembleRelease
-python tools/package_source.py build/outputs/source/rawpipeline-source.zip --artifact build/outputs/aar/rawpipeline-release.aar
+python tools/package_source.py build/outputs/source/latens-source.zip --artifact build/outputs/aar/latens-release.aar
 ```
 
 未来发行宿主 APK 时同步归档**构建该 APK 的宿主源码和构建脚本**、实际使用的本模块源码、第三方声明和构建配置，并给该版本的 APK 提供对应源码下载入口。保留版本、APK 与源码归档的散列。上面的归档脚本覆盖本库，宿主的发行过程需要把宿主纳入同一版本记录。
