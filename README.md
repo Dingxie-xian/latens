@@ -21,7 +21,7 @@ Camera2 RAW_SENSOR + matching per-frame metadata
 
 The default color transform targets linear sRGB when suitable Camera2 metadata is available; applications can provide an explicit transform. Both highlight reconstruction and lens shading correction can be disabled. Fully clipped information cannot be recovered from a single RAW frame.
 
-The processing path is intentionally small, but **the current AAR is not a single-frame-only binary**: it also retains historical BurstMerge, CalibRaw HDR and AMaZE code and APIs for compatibility. This affects binary size and licensing even when an application only calls the single-frame API.
+The project brings these stages together in a single Android library, with Camera2 metadata handling, device-aware CPU/GPU execution and memory optimizations. The single-frame API runs the path shown above. Additional compatibility interfaces are available in the same library; component attribution and licensing are documented in [third-party notices](THIRD_PARTY_NOTICES.md).
 
 ## Performance-oriented execution
 
@@ -77,7 +77,7 @@ cd source
 
 On Windows use `gradlew.bat assembleRelease`. The output is `source/build/outputs/aar/rawpipeline-release.aar`. To build without OpenMP, use `./gradlew assembleRelease -PrawPipelineOpenMp=OFF`. A rebuilt binary can differ from the measured AAR; do not assume a matching hash without verifying it.
 
-The `source/` implementation and build inputs preserve the v0.2.0 snapshot used for the measured artifact. Its public-facing documentation and supplemental license notices were updated for distribution; `SOURCE_MANIFEST.json` records the published source package. The [validation notes](docs/VALIDATION.md) explain its relationship to the original local snapshot.
+The `source/` implementation and build inputs preserve the v0.2.0 snapshot used for the measured artifact. Its public-facing documentation and supplemental license notices were updated for distribution; `SOURCE_MANIFEST.json` records the corresponding source files in each snapshot. The [validation notes](docs/VALIDATION.md) explain its relationship to the original local snapshot.
 
 ## License and attribution
 
